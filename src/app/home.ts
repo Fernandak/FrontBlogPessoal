@@ -36,7 +36,9 @@ export class Home implements OnInit{
       error:()=>this.erro.set('Nao foi possivel carregar as postagens.')});
     this.blog.temas().subscribe({next:t=>{this.temas.set(t);this.temaId=t[0]?.id??0;},error:()=>this.erro.set('Nao foi possivel carregar os temas.')});
   }
-  publicar(){this.blog.criarPostagem(this.titulo,this.texto,Number(this.temaId))
+  publicar(){if(this.titulo.trim().length<5){this.erro.set('O titulo precisa de pelo menos 5 letras.');return;}
+    if(this.texto.trim().length<10){this.erro.set('O texto precisa de pelo menos 10 letras.');return;}
+    this.blog.criarPostagem(this.titulo,this.texto,Number(this.temaId))
     .subscribe({next:()=>{this.titulo='';this.texto='';this.carregar();},
       error:()=>this.erro.set('Nao foi possivel publicar.')});}
   criarTema(){if(this.novoTema.trim().length<4){this.erro.set('O tema precisa de pelo menos 4 letras.');return;}
