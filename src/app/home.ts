@@ -13,9 +13,10 @@ import {Postagem,Tema} from './models';
 <label>Titulo <input name="titulo" [(ngModel)]="titulo" required></label>
 <label>Texto <textarea name="texto" [(ngModel)]="texto" required></textarea></label>
 <label>Tema <select name="tema" [(ngModel)]="temaId">
+@if(temas().length===0){<option [value]="0">Nenhum tema ainda - crie um abaixo</option>}
 @for(tema of temas();track tema.id){<option [value]="tema.id">{{tema.descricao}}</option>}
 </select></label>
-<button>Publicar</button></form>
+<button [disabled]="temaId==0">Publicar</button></form>
 <form (ngSubmit)="criarTema()">
 <label>Novo tema <input name="novoTema" [(ngModel)]="novoTema"></label>
 <button>Criar tema</button></form></section>
@@ -33,12 +34,15 @@ export class Home implements OnInit{
   carregar(){
     this.blog.postagens().subscribe({next:p=>this.postagens.set(p),
       error:()=>this.erro.set('Nao foi possivel carregar as postagens.')});
-    this.blog.temas().subscribe({next:t=>{this.temas.set(t);this.temaId=t[0]?.id??0;}});
+    this.blog.temas().subscribe({next:t=>{this.temas.set(t);this.temaId=t[0]?.id??0;},error:()=>this.erro.set('Nao foi possivel carregar os temas.')});
   }
-  publicar(){this.blog.criarPostagem(this.titulo,this.texto,Number(this.temaId))
+  publicar(){if(this.titulo.trim().length<5){this.erro.set('O titulo precisa de pelo menos 5 letras.');return;}
+    if(this.texto.trim().length<10){this.erro.set('O texto precisa de pelo menos 10 letras.');return;}
+    this.blog.criarPostagem(this.titulo,this.texto,Number(this.temaId))
     .subscribe({next:()=>{this.titulo='';this.texto='';this.carregar();},
       error:()=>this.erro.set('Nao foi possivel publicar.')});}
-  criarTema(){if(!this.novoTema)return;
-    this.blog.criarTema(this.novoTema).subscribe({next:()=>{this.novoTema='';this.carregar();}});}
+  criarTema(){if(this.novoTema.trim().length<4){this.erro.set('O tema precisa de pelo menos 4 letras.');return;}
+    this.blog.criarTema(this.novoTema.trim()).subscribe({next:()=>{this.novoTema='';this.erro.set('');this.carregar();},
+      error:()=>this.erro.set('Nao foi possivel criar o tema.')});}
   sair(){this.auth.sair();this.router.navigate(['/entrar']);}
 }
